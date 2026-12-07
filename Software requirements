@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Requirements Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #222;
+    padding: 20px;
+}
+
+header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+h2 {
+    color: #1d4ed8;
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd3df;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+.remove {
+    background: #dc2626;
+    margin-left: 8px;
+}
+
+#output {
+    display: none;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+footer {
+    text-align: center;
+    margin: 25px;
+    color: #666;
+}
+
+@media print {
+    body { background: white; }
+    header, .form-area, footer, .actions {
+        display: none !important;
+    }
+    #output {
+        display: block !important;
+        box-shadow: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Software Requirements Generator</h1>
+    <p>Create your Software Requirements Specification (SRS)</p>
+</header>
+
+<div class="container">
+
+<div class="form-area">
+
+<div class="card">
+<h2>1. Project Information</h2>
+
+<label>Project Name</label>
+<input id="project" placeholder="Enter project name">
+
+<label>Project Description</label>
+<textarea id="description" placeholder="Describe your project"></textarea>
+
+<label>Prepared By</label>
+<input id="author" placeholder="Your name">
+
+<label>Project Version</label>
+<input id="version" value="1.0">
+</div>
+
+<div class="card">
+<h2>2. Functional Requirements</h2>
+<p>What should your software do?</p>
+
+<div id="functionalList"></div>
+
+<button onclick="addRequirement('functionalList')">
++ Add Functional Requirement
+</button>
+</div>
+
+<div class="card">
+<h2>3. Non-Functional Requirements</h2>
+<p>How should your software perform?</p>
+
+<div id="nonFunctionalList"></div>
+
+<button onclick="addRequirement('nonFunctionalList')">
++ Add Non-Functional Requirement
+</button>
+</div>
+
+<div class="card">
+<h2>4. System Requirements</h2>
+
+<label>Hardware Requirements</label>
+<textarea id="hardware" placeholder="Example: 4GB RAM, 10GB storage"></textarea>
+
+<label>Software Requirements</label>
+<textarea id="software" placeholder="Example: Windows, Chrome, Python"></textarea>
+
+<label>Technology Used</label>
+<input id="technology" placeholder="Example: HTML, CSS, JavaScript">
+</div>
+
+<div class="card">
+<h2>5. Additional Information</h2>
+
+<label>Project Constraints</label>
+<textarea id="constraints" placeholder="Enter project limitations"></textarea>
+
+<label>Future Enhancements</label>
+<textarea id="future" placeholder="Enter future improvements"></textarea>
+
+<button onclick="generateSRS()">Generate SRS Document</button>
+</div>
+
+</div>
+
+<div class="card" id="output">
+<h2>Generated SRS Document</h2>
+<div id="result"></div>
+
+<div class="actions">
+<button onclick="downloadSRS()">Download TXT</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="copySRS()">Copy Document</button>
+</div>
+</div>
+
+</div>
+
+<footer>
+    <p>Software Requirements Generator | Created with HTML, CSS & JavaScript</p>
+</footer>
+
+<script>
+
+function addRequirement(listId) {
+    const list = document.getElementById(listId);
+
+    const item = document.createElement("div");
+    item.style.marginBottom = "12px";
+
+    const input = document.createElement("input");
+    input.placeholder = "Enter requirement";
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.className = "remove";
+    remove.onclick = () => item.remove();
+
+    item.appendChild(input);
+    item.appendChild(remove);
+
+    list.appendChild(item);
+}
+
+addRequirement("functionalList");
+addRequirement("nonFunctionalList");
+
+function getRequirements(id) {
+    return [...document.querySelectorAll(
+        "#" + id + " input"
+    )]
+    .map(input => input.value.trim())
+    .filter(value => value !== "");
+}
+
+let generatedText = "";
+
+function generateSRS() {
+
+    const project = document.getElementById("project").value.trim();
+
+    if (!project) {
+        alert("Please enter the project name.");
+        return;
+    }
+
+    const functional = getRequirements("functionalList");
+    const nonFunctional = getRequirements("nonFunctionalList");
+
+    function formatList(items) {
+        return items.length
+            ? items.map((item, i) =>
+                `${i + 1}. ${item}`).join("\n")
+            : "Not specified";
+    }
+
+    generatedText = `
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+
+1. PROJECT INFORMATION
+
+Project Name: ${project}
+Description: ${document.getElementById("description").value}
+Prepared By: ${document.getElementById("author").value}
+Version: ${document.getElementById("version").value}
+
+2. FUNCTIONAL REQUIREMENTS
+
+${formatList(functional)}
+
+3. NON-FUNCTIONAL REQUIREMENTS
+
+${formatList(nonFunctional)}
+
+4. SYSTEM REQUIREMENTS
+
+Hardware:
+${document.getElementById("hardware").value}
+
+Software:
+${document.getElementById("software").value}
+
+Technology:
+${document.getElementById("technology").value}
+
+5. PROJECT CONSTRAINTS
+
+${document.getElementById("constraints").value}
+
+6. FUTURE ENHANCEMENTS
+
+${document.getElementById("future").value}
+
+--------------------------------
+END OF SRS DOCUMENT
+`;
+
+    document.getElementById("result").textContent = generatedText;
+    document.getElementById("output").style.display = "block";
+
+    document.getElementById("output").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function downloadSRS() {
+    if (!generatedText) return;
+
+    const blob = new Blob([generatedText], {
+        type: "text/plain"
+    });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Software_Requirements_SRS.txt";
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+}
+
+function copySRS() {
+    if (!generatedText) return;
+
+    navigator.clipboard.writeText(generatedText)
+        .then(() => alert("SRS copied successfully!"))
+        .catch(() => alert("Copy failed. Please use Download TXT."));
+}
+
+</script>
+
+</body>
+</html>
